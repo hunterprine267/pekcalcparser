@@ -45,7 +45,7 @@ def find_num_fun(text, i, token_type):
         for k in range(len(token_str)):
             if token_str[k] == '.' and decimal_count <= 1:
                 decimal_count += 1
-        if decimal_count >= 1:
+        if decimal_count > 1:
             raise ValueError(f"Too many decimals at index {k}")
         tokens.append(Token(token_type, float(token_str)))
     elif token_type == FUN:
