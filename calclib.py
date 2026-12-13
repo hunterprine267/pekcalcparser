@@ -9,13 +9,6 @@ class Token:
     def __repr__(self) -> str:
         return f"{{{self.type}: {self.value}}}"
 
-    NUM = "NUMBER"
-    OP = "OPERATOR"
-    FUN = "FUNCTION"
-    COM = "COMMA"
-    LPAR = "LPAREN"
-    RPAR = "RPAREN"
-
 PRECEDENCE = {
     '+': 1,
     '-': 1,
