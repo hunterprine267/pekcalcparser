@@ -34,13 +34,19 @@ def find_num_fun(text, i, token_type):
     token_str = text[i]
 
     while j < len(text) and (
-        (token_type == NUM and text[j].isnumeric()) or
+        (token_type == NUM and (text[j].isnumeric()) or text[j] == '.') or
         (token_type == FUN and text[j].isalpha())
     ):
         token_str += text[j]
         j += 1
 
     if token_type == NUM:
+        decimal_count = 0
+        for k in range(len(token_str)):
+            if token_str[k] == '.' and decimal_count <= 1:
+                decimal_count += 1
+        if decimal_count >= 1:
+            raise ValueError(f"Too many decimals at index {k}")
         tokens.append(Token(token_type, float(token_str)))
     elif token_type == FUN:
         tokens.append(Token(token_type, token_str))
