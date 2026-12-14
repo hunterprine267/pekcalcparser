@@ -1,6 +1,8 @@
 # pekcalcparser
 A Calculator Parser Written in Python
 
+Converts Infix Notation input to Reverse Polish Notation (Postfix Notation), then evaluates the RPN to a single value.
+
 ### Supported Operations:
 x + y, x - y, x * y, x / y, x ^ y
 
