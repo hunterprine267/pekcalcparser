@@ -14,4 +14,4 @@ ln(x), log(x), logb(x,y)
 abs(x), max(a,b,c,d,...), min(a,b,c,d,...)
 
 ### Supported Constants:
-e, pi
+e, pi, phi

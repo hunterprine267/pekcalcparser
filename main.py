@@ -43,7 +43,7 @@ FUNCTIONS = {
     "min": (min, -1)
 }
 
-CONSTANTS = {"pi": math.pi, "e": math.e}
+CONSTANTS = {"pi": math.pi, "e": math.e, "phi": 1.618033988749894}
 
 def find_num_fun(text, i, output_queue, operator_stack):
     j = i + 1
@@ -186,10 +186,13 @@ def evaluate_RPN(str):
     return stack[0]
     
 while True:
-    usr_input = input(": ")
-    usr_input = "".join(usr_input.split())
+    try:
+        usr_input = input(": ")
+        usr_input = "".join(usr_input.split())
 
-    tokens = shunting_yard(usr_input)
-    result = evaluate_RPN(tokens)
+        tokens = shunting_yard(usr_input)
+        result = evaluate_RPN(tokens)
 
-    print(f"> {result}")
+        print(f"> {result}")
+    except (ValueError, ZeroDivisionError) as error:
+        print(f"> Error: {error}")
