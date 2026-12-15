@@ -10,8 +10,8 @@ x + y, x - y, x * y, x / y, x ^ y
 sin(x), cos(x), tan(x)
 asin(x), acos(x), atan(x)
 sqrt(x), cbrt(x), root(x,y)
-ln(x), logten(x), log(x,y)
-abs(x), max(x,y), min(x,y)
+ln(x), log(x), logb(x,y)
+abs(x), max(a,b,c,d,...), min(a,b,c,d,...)
 
 ### Supported Constants:
 e, pi

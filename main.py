@@ -1,6 +1,7 @@
 from calclib import Token
 import calclib
 import math
+import operator
 
 NUM = "NUMBER"
 OP = "OPERATOR"
@@ -9,7 +10,13 @@ COM = "COMMA"
 LPAR = "LPAREN"
 RPAR = "RPAREN"
 
-OPERATORS = "+-*/^"
+OPERATORS = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "^": operator.pow
+}
 
 SINGLE_TOKENS = {
     ',': COM,
@@ -17,22 +24,23 @@ SINGLE_TOKENS = {
     ')': RPAR,
 }
 
+# -1 = Unlimited Inputs
 FUNCTIONS = {
-    "sin": 1,
-    "cos": 1,
-    "tan": 1,
-    "asin": 1,
-    "acos": 1,
-    "atan": 1,
-    "sqrt": 1,
-    "cbrt": 1,
-    "root": 2,
-    "ln": 1,
-    "logten": 1,
-    "log": 2,
-    "abs": 1,
-    "max": 2,
-    "min": 2
+    "sin": (math.sin, 1),
+    "cos": (math.cos, 1),
+    "tan": (math.tan, 1),
+    "asin": (math.asin, 1),
+    "acos": (math.acos, 1),
+    "atan": (math.atan, 1),
+    "sqrt": (math.sqrt, 1),
+    "cbrt": (math.cbrt, 1),
+    "root": (math.sqrt, 2),
+    "ln": (math.log, 1),
+    "log": (math.log10, 1),
+    "logb": (math.log, 2),
+    "abs": (abs, 1),
+    "max": (max, -1),
+    "min": (min, -1)
 }
 
 CONSTANTS = {"pi": math.pi, "e": math.e}
@@ -143,67 +151,29 @@ def evaluate_RPN(str):
         elif token in OPERATORS:
             if len(stack) < 2:
                 raise ValueError(f"Not enough operands for '{token}'")
+            
             op1 = stack.pop()
             op2 = stack.pop()
 
-            match token:
-                case "+":
-                    result = op2 + op1
-                case "-":
-                    result = op2 - op1
-                case "*":
-                    result = op2 * op1
-                case "/":
-                    result = op2 / op1
-                case "^":
-                    result = math.pow(op2, op1)
-
-            stack.append(result)
+            stack.append(OPERATORS[token](op2, op1))
             
         elif token in FUNCTIONS:
-            arg_count = FUNCTIONS[token]
+            function = FUNCTIONS[token][0]
+            arg_count = FUNCTIONS[token][1]
 
             if len(stack) < arg_count:
                 raise ValueError(f"Not enough operands for '{token}'")
 
             args = []
-            for i in range(arg_count):
-                args.append(stack.pop())
-            
-            match token:
-                case "sin":
-                    result = math.sin(args[0])
-                case "cos":
-                    result = math.cos(args[0])
-                case "tan":
-                    result = math.tan(args[0])
-                case "asin":
-                    result = math.asin(args[0])
-                case "acos":
-                    result = math.acos(args[0])
-                case "atan":
-                    result = math.atan(args[0])
-                case "sqrt":
-                    result = math.sqrt(args[0])
-                case "cbrt":
-                    result = math.cbrt(args[0])
-                case "root":
-                    result = math.cbrt(args[0], args[1])
-                case "ln":
-                    result = math.log(args[0])
-                case "logten":
-                    result = math.log10(args[0])
-                case "log":
-                    result = math.log(args[0], args[1])
-                case "abs":
-                    result = abs(args[0])
-                case "max":
-                    result = max(args[0], args[1])
-                case "min":
-                    result = min(args[0], args[1])
 
-            stack.append(result)
+            if arg_count == -1:
+                while len(stack) != 0 and calclib.is_number(stack[-1]):
+                    args.append(stack.pop())
+            else:
+                for i in range(arg_count):
+                    args.append(stack.pop())
 
+            stack.append(function(*args))
         else:
             try:
                 stack.append(float(token))

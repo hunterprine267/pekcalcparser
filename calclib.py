@@ -17,6 +17,13 @@ PRECEDENCE = {
     '^': 3,
 }
 
+def is_number(s):
+    try:
+        float(s)
+        return True
+    except ValueError:
+        return False
+
 def assign_precedence(token: Token):
     return PRECEDENCE.get(token.value, 0)
 
