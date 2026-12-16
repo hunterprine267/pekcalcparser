@@ -1,5 +1,5 @@
 from calclib import Token
-import calclib
+import calclib as cl
 import math
 import operator
 
@@ -9,6 +9,8 @@ FUN = "FUNCTION"
 COM = "COMMA"
 LPAR = "LPAREN"
 RPAR = "RPAREN"
+
+results = [0]
 
 OPERATORS = {
     "+": operator.add,
@@ -43,7 +45,8 @@ FUNCTIONS = {
     "min": (min, -1)
 }
 
-CONSTANTS = {"pi": math.pi, "e": math.e, "phi": 1.618033988749894}
+CONSTANTS = {"pi": math.pi, "e": math.e, "phi": 1.618033988749894, "ans": 0}
+                                                            #ans handled in evaluate_RPN
 
 def find_num_fun(text, i, output_queue, operator_stack):
     j = i + 1
@@ -91,9 +94,9 @@ def shunting_yard(text):
         elif char in OPERATORS:
             op_token = Token(OP, char)
             while (len(operator_stack) != 0 and operator_stack[-1].type != LPAR) and (
-                calclib.has_greater_precedence(operator_stack[-1], op_token) or (
-                calclib.has_equal_precedence(operator_stack[-1], op_token) and 
-                calclib.is_left_associative(op_token)
+                cl.has_greater_precedence(operator_stack[-1], op_token) or (
+                cl.has_equal_precedence(operator_stack[-1], op_token) and 
+                cl.is_left_associative(op_token)
             )): 
                 output_queue.append(operator_stack.pop())
             operator_stack.append(op_token)
@@ -145,7 +148,9 @@ def evaluate_RPN(str):
 
     for token in tokens:
         if token in CONSTANTS:
-            if token in CONSTANTS:
+            if token == "ans":
+                stack.append(results[-1])
+            else:
                 stack.append(CONSTANTS[token])
 
         elif token in OPERATORS:
@@ -167,7 +172,7 @@ def evaluate_RPN(str):
             args = []
 
             if arg_count == -1:
-                while len(stack) != 0 and calclib.is_number(stack[-1]):
+                while len(stack) != 0 and cl.is_number(stack[-1]):
                     args.append(stack.pop())
             else:
                 for i in range(arg_count):
@@ -194,5 +199,9 @@ while True:
         result = evaluate_RPN(tokens)
 
         print(f"> {result}")
-    except (ValueError, ZeroDivisionError) as error:
+
+        if results[-1] != result:
+            results.append(result)
+
+    except (ValueError, ZeroDivisionError, OverflowError) as error:
         print(f"> Error: {error}")
